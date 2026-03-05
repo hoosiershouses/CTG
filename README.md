@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Student Housing OS
 
-## Getting Started
+The modern way to find and lease student housing. Stage 1 MVP delivery, integrating Next.js App Router with Supabase Auth + Postgres + Row Level Security.
 
-First, run the development server:
+## Features
+- **Discovery (Public)**: Students can search for properties by lease year, see amenities, view photos, and send inquiries. Implemented with premium glassmorphism styling and dark mode.
+- **Leasing Portal (Management)**: Property management dashboard for tracking active listings, managing new leads (inquiries), and moderating reviews.
+- **Tenant Isolation**: Supabase Row Level Security (RLS) ensures that companies can only see and edit their own properties, units, listings, and leads.
 
+## Local Setup
+
+### 1. Prerequisites
+- Node.js (v18+)
+- A Supabase project (hosted at supabase.com)
+
+### 2. Next.js Frontend
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 3. Environment Variables
+Create a `.env.local` file in the root directory:
+```
+NEXT_PUBLIC_SUPABASE_URL=your-project-url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 4. Database Setup (Supabase)
+To set up the initial schema, RLS policies, and triggers:
+1. Go to your Supabase project dashboard -> SQL Editor
+2. Copy and paste the contents of `supabase/migrations/0000_schema.sql` and run it.
+3. Next, copy and paste the contents of `supabase/migrations/0001_rls.sql` to apply the Row Level Security constraints.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+*(Note: Data seeding for UI testing is currently mocked via `src/lib/mockData.ts` allowing you to view the frontend without inserting data manually.)*
 
-## Learn More
+## Architecture Overview
 
-To learn more about Next.js, take a look at the following resources:
+**Tech Stack**: Next.js App Router, Tailwind CSS (v4), shadcn/ui, Supabase (GoTrue Auth, SSR Client).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The database uses robust Enum types and Row Level Security. Company members are joined via the `company_members` table, granting them access only to their specific properties, units, and leads. Global Admins can bypass isolation for oversight.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Expanding to Stage 2-3
+The schema already contains placeholder tables for `applications`, `documents`, `leases`, and `payments`. When Stage 2 begins, these tables simply need their respective Next.js views built—no destructive database migrations are required.
